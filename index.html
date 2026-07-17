@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Besplatna Konsultacija — Prijava</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0c;
+    --bg-elevated:#131316;
+    --card:#18181c;
+    --border:#2a2a2f;
+    --border-active:#e8ff5b;
+    --accent:#e8ff5b;
+    --accent-dim:#c4d94e;
+    --text:#f5f5f2;
+    --text-dim:#9a9a9f;
+    --text-faint:#5c5c62;
+    --danger:#ff5b5b;
+    --radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(232,255,91,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(232,255,91,0.04), transparent 40%);
+    color:var(--text);
+    font-family:'Space Grotesk',sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    overflow-x:hidden;
+  }
+  .app{
+    width:100%;
+    max-width:560px;
+    position:relative;
+  }
+
+  /* HEADER / BRAND */
+  .brand{
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .brand .logo{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:28px;
+    letter-spacing:2px;
+    color:var(--text);
+  }
+  .brand .logo span{color:var(--accent);}
+  .brand .tag{
+    font-size:12px;
+    color:var(--text-faint);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+
+  /* PROGRESS */
+  .progress-wrap{
+    margin-bottom:28px;
+  }
+  .progress-track{
+    height:6px;
+    background:var(--border);
+    border-radius:99px;
+    overflow:hidden;
+    position:relative;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--accent-dim),var(--accent));
+    border-radius:99px;
+    transition:width .5s cubic-bezier(.65,0,.35,1);
+    position:relative;
+  }
+  .progress-fill::after{
+    content:'';
+    position:absolute;
+    right:-3px;top:50%;
+    transform:translateY(-50%);
+    width:14px;height:14px;
+    background:var(--accent);
+    border-radius:50%;
+    box-shadow:0 0 12px 2px rgba(232,255,91,0.6);
+  }
+  .progress-meta{
+    display:flex;
+    justify-content:space-between;
+    margin-top:9px;
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.5px;
+  }
+  .progress-meta .step-num{color:var(--accent);font-weight:600;}
+
+  /* CARD */
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:38px 32px;
+    position:relative;
+    overflow:hidden;
+    min-height:360px;
+    display:flex;
+    flex-direction:column;
+  }
+  .card::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(232,255,91,0.4),transparent);
+  }
+
+  .step{
+    display:none;
+    flex-direction:column;
+    flex:1;
+    animation:stepIn .45s cubic-bezier(.25,.9,.35,1);
+  }
+  .step.active{display:flex;}
+  @keyframes stepIn{
+    from{opacity:0;transform:translateX(16px);}
+    to{opacity:1;transform:translateX(0);}
+  }
+  .step.leaving{
+    animation:stepOut .3s ease forwards;
+  }
+  @keyframes stepOut{
+    to{opacity:0;transform:translateX(-16px);}
+  }
+
+  .step-eyebrow{
+    font-size:12px;
+    color:var(--accent);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .step h2{
+    font-size:23px;
+    font-weight:600;
+    line-height:1.3;
+    margin-bottom:8px;
+    letter-spacing:-0.3px;
+  }
+  .step p.sub{
+    font-size:14px;
+    color:var(--text-dim);
+    margin-bottom:26px;
+    line-height:1.5;
+  }
+
+  /* OPTION GRID */
+  .options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:auto;
+    margin-bottom:auto;
+  }
+  .options.single-col{grid-template-columns:1fr;}
+  .opt{
+    background:var(--bg-elevated);
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    padding:16px 14px;
+    cursor:pointer;
+    text-align:left;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    transition:border-color .18s ease, background .18s ease, transform .12s ease;
+    font-family:inherit;
+    color:var(--text);
+    font-size:14.5px;
+    font-weight:500;
+  }
+  .opt:hover{border-color:#3d3d44;background:#1c1c20;}
+  .opt:active{transform:scale(0.98);}
+  .opt.selected{
+    border-color:var(--accent);
+    background:rgba(232,255,91,0.07);
+  }
+  .opt .emoji{font-size:22px;line-height:1;flex-shrink:0;}
+  .opt .opt-text{flex:1;}
+
+  /* INPUTS */
+  .field{margin-top:auto;margin-bottom:auto;}
+  .input-row{
+    display:flex;
+    gap:10px;
+  }
+  input[type=text], input[type=email], input[type=tel], input[type=number]{
+    width:100%;
+    background:var(--bg-elevated);
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    padding:16px 16px;
+    color:var(--text);
+    font-family:inherit;
+    font-size:16px;
+    outline:none;
+    transition:border-color .18s ease;
+  }
+  input::placeholder{color:var(--text-faint);}
+  input:focus{border-color:var(--accent);}
+  input.error{border-color:var(--danger);}
+  .phone-code{
+    width:88px;
+    flex-shrink:0;
+    text-align:center;
+    background:var(--bg-elevated);
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    color:var(--text-dim);
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:600;
+  }
+  .error-msg{
+    color:var(--danger);
+    font-size:12.5px;
+    margin-top:8px;
+    display:none;
+  }
+  .error-msg.show{display:block;}
+
+  /* SLIDER (age) */
+  .slider-display{
+    text-align:center;
+    margin:14px 0 22px;
+  }
+  .slider-display .num{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:56px;
+    color:var(--accent);
+    line-height:1;
+  }
+  .slider-display .lbl{
+    font-size:12px;
+    color:var(--text-faint);
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  input[type=range]{
+    width:100%;
+    -webkit-appearance:none;
+    height:6px;
+    background:var(--border);
+    border-radius:99px;
+    outline:none;
+    margin-top:auto;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--accent);
+    cursor:pointer;
+    box-shadow:0 0 0 4px rgba(232,255,91,0.15);
+  }
+
+  /* NAV BUTTONS */
+  .nav-row{
+    display:flex;
+    gap:10px;
+    margin-top:26px;
+  }
+  .btn{
+    flex:1;
+    padding:16px;
+    border-radius:12px;
+    border:none;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:opacity .15s ease, transform .12s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{
+    background:var(--accent);
+    color:#0a0a0c;
+  }
+  .btn-primary:disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+  }
+  .btn-back{
+    flex:0 0 52px;
+    background:var(--bg-elevated);
+    border:1.5px solid var(--border);
+    color:var(--text-dim);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .btn-back:hover{border-color:#3d3d44;}
+
+  /* LOADING BAR (submit) */
+  .loading-screen{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    flex:1;
+    text-align:center;
+  }
+  .loading-screen.active{display:flex;}
+  .barbell{
+    width:180px;
+    height:26px;
+    position:relative;
+    margin-bottom:26px;
+  }
+  .barbell .bar{
+    position:absolute;
+    top:50%;left:14px;right:14px;
+    height:4px;
+    background:var(--border);
+    border-radius:2px;
+    transform:translateY(-50%);
+    overflow:hidden;
+  }
+  .barbell .bar-fill{
+    position:absolute;
+    left:0;top:0;bottom:0;
+    width:0%;
+    background:var(--accent);
+    animation:fillBar 1.8s ease forwards;
+  }
+  @keyframes fillBar{
+    from{width:0%;}
+    to{width:100%;}
+  }
+  .barbell .plate{
+    position:absolute;
+    top:50%;
+    width:24px;height:24px;
+    border:3px solid var(--text-faint);
+    border-radius:6px;
+    transform:translateY(-50%);
+  }
+  .barbell .plate.left{left:0;}
+  .barbell .plate.right{right:0;}
+  .loading-screen .ltext{
+    font-size:14px;
+    color:var(--text-dim);
+    letter-spacing:0.5px;
+  }
+
+  /* SUCCESS SCREEN */
+  .success-screen{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    flex:1;
+    text-align:center;
+    animation:stepIn .5s ease;
+  }
+  .success-screen.active{display:flex;}
+  .success-icon{
+    width:64px;height:64px;
+    border-radius:50%;
+    background:rgba(232,255,91,0.1);
+    border:1.5px solid var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:20px;
+  }
+  .success-icon svg{width:28px;height:28px;}
+  .success-screen h2{font-size:22px;margin-bottom:10px;}
+  .success-screen p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:340px;}
+  .success-badge{
+    margin-top:22px;
+    padding:8px 16px;
+    border:1px dashed var(--border);
+    border-radius:99px;
+    font-size:11.5px;
+    color:var(--text-faint);
+    letter-spacing:0.5px;
+  }
+
+  .footer-note{
+    text-align:center;
+    margin-top:18px;
+    font-size:11.5px;
+    color:var(--text-faint);
+  }
+
+  @media (max-width:480px){
+    .card{padding:28px 20px;min-height:400px;}
+    .options{grid-template-columns:1fr 1fr;}
+    .step h2{font-size:20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="brand">
+    <div class="logo">IME<span>TRENERA</span> COACHING</div>
+    <div class="tag">Personalizovan Trening &amp; Ishrana</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-meta">
+      <span>Korak <span class="step-num" id="stepNum">1</span> od <span id="stepTotal">8</span></span>
+      <span id="progressPct">10%</span>
+    </div>
+  </div>
+
+  <div class="card">
+
+    <!-- STEP 1: Cilj -->
+    <div class="step active" data-step="1">
+      <div class="step-eyebrow">Osnovni cilj</div>
+      <h2>Šta je tvoj glavni cilj?</h2>
+      <p class="sub">Izaberi opciju koja najbolje opisuje ono što želiš da postigneš.</p>
+      <div class="options" data-field="cilj">
+        <button class="opt" data-value="Mršavljenje">
+          <span class="emoji">🔥</span><span class="opt-text">Mršavljenje</span>
+        </button>
+        <button class="opt" data-value="Mišićna masa">
+          <span class="emoji">💪</span><span class="opt-text">Mišićna masa</span>
+        </button>
+        <button class="opt" data-value="Oblikovanje tela">
+          <span class="emoji">⚡</span><span class="opt-text">Oblikovanje tela</span>
+        </button>
+        <button class="opt" data-value="Kondicija i zdravlje">
+          <span class="emoji">🏃</span><span class="opt-text">Kondicija i zdravlje</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Pol -->
+    <div class="step" data-step="2">
+      <div class="step-eyebrow">O tebi</div>
+      <h2>Kog si pola?</h2>
+      <p class="sub">Ovo nam pomaže da prilagodimo program treninga i ishrane.</p>
+      <div class="options" data-field="pol">
+        <button class="opt" data-value="Muško">
+          <span class="emoji">👨</span><span class="opt-text">Muško</span>
+        </button>
+        <button class="opt" data-value="Žensko">
+          <span class="emoji">👩</span><span class="opt-text">Žensko</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Godine (slider) -->
+    <div class="step" data-step="3">
+      <div class="step-eyebrow">O tebi</div>
+      <h2>Koliko imaš godina?</h2>
+      <p class="sub">Pomeri klizač do svog uzrasta.</p>
+      <div class="field" style="display:flex;flex-direction:column;flex:1;">
+        <div class="slider-display">
+          <div class="num" id="ageVal">28</div>
+          <div class="lbl">godina</div>
+        </div>
+        <input type="range" id="ageSlider" min="14" max="75" value="28">
+      </div>
+    </div>
+
+    <!-- STEP 4: Iskustvo -->
+    <div class="step" data-step="4">
+      <div class="step-eyebrow">Iskustvo</div>
+      <h2>Koliko imaš iskustva sa treningom?</h2>
+      <p class="sub">Budi iskren — nema pogrešnog odgovora.</p>
+      <div class="options single-col" data-field="iskustvo">
+        <button class="opt" data-value="Početnik (0-6 meseci)">
+          <span class="emoji">🌱</span><span class="opt-text">Početnik (0–6 meseci)</span>
+        </button>
+        <button class="opt" data-value="Srednji nivo (6 meseci - 2 godine)">
+          <span class="emoji">📈</span><span class="opt-text">Srednji nivo (6 meseci – 2 godine)</span>
+        </button>
+        <button class="opt" data-value="Napredni (2+ godine)">
+          <span class="emoji">🏆</span><span class="opt-text">Napredni (2+ godine)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Najveći problem -->
+    <div class="step" data-step="5">
+      <div class="step-eyebrow">Prepreke</div>
+      <h2>Šta te je do sada najviše sprečavalo?</h2>
+      <p class="sub">Izaberi glavni razlog zašto do sada nisi postigao/la rezultat.</p>
+      <div class="options single-col" data-field="problem">
+        <button class="opt" data-value="Nemam vremena">
+          <span class="emoji">⏰</span><span class="opt-text">Nemam vremena za planiranje</span>
+        </button>
+        <button class="opt" data-value="Ne znam šta da radim">
+          <span class="emoji">❓</span><span class="opt-text">Ne znam odakle da počnem</span>
+        </button>
+        <button class="opt" data-value="Nedostatak motivacije">
+          <span class="emoji">😔</span><span class="opt-text">Nedostatak motivacije/discipline</span>
+        </button>
+        <button class="opt" data-value="Loša ishrana">
+          <span class="emoji">🍔</span><span class="opt-text">Loša ishrana</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 6: Tip coachinga -->
+    <div class="step" data-step="6">
+      <div class="step-eyebrow">Preferencije</div>
+      <h2>Kako želiš da treniramo?</h2>
+      <p class="sub">Izaberi format koji ti najviše odgovara.</p>
+      <div class="options" data-field="tip_coachinga">
+        <button class="opt" data-value="Online coaching">
+          <span class="emoji">💻</span><span class="opt-text">Online coaching</span>
+        </button>
+        <button class="opt" data-value="Trening uživo">
+          <span class="emoji">🏋️</span><span class="opt-text">Trening uživo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 7: Rok -->
+    <div class="step" data-step="7">
+      <div class="step-eyebrow">Vremenski okvir</div>
+      <h2>U kom roku želiš da vidiš rezultate?</h2>
+      <p class="sub">Ovo nam pomaže da postavimo realan i efikasan plan.</p>
+      <div class="options single-col" data-field="rok">
+        <button class="opt" data-value="Što pre (1-2 meseca)">
+          <span class="emoji">🚀</span><span class="opt-text">Što pre (1–2 meseca)</span>
+        </button>
+        <button class="opt" data-value="Srednjoročno (3-6 meseci)">
+          <span class="emoji">📅</span><span class="opt-text">Srednjoročno (3–6 meseci)</span>
+        </button>
+        <button class="opt" data-value="Dugoročno (6+ meseci)">
+          <span class="emoji">🎯</span><span class="opt-text">Dugoročno (6+ meseci)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 8: Kontakt podaci -->
+    <div class="step" data-step="8">
+      <div class="step-eyebrow">Poslednji korak</div>
+      <h2>Gde da ti pošaljemo plan?</h2>
+      <p class="sub">Unesi svoje podatke — javljamo se u roku od 24h.</p>
+      <div class="field" style="display:flex;flex-direction:column;gap:14px;flex:1;">
+        <div>
+          <input type="text" id="imeInput" placeholder="Ime i prezime" autocomplete="name">
+          <div class="error-msg" id="imeError">Unesi ime i prezime.</div>
+        </div>
+        <div>
+          <div class="input-row">
+            <div class="phone-code">🇷🇸 +381</div>
+            <input type="tel" id="telefonInput" placeholder="6X XXX XXXX" autocomplete="tel">
+          </div>
+          <div class="error-msg" id="telefonError">Unesi ispravan broj telefona.</div>
+        </div>
+        <div>
+          <input type="email" id="emailInput" placeholder="Email adresa" autocomplete="email">
+          <div class="error-msg" id="emailError">Unesi ispravnu email adresu.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-screen" id="loadingScreen">
+      <div class="barbell">
+        <div class="plate left"></div>
+        <div class="bar"><div class="bar-fill"></div></div>
+        <div class="plate right"></div>
+      </div>
+      <div class="ltext">Obrađujemo tvoj upit...</div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e8ff5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <h2>Prijava uspešno poslata!</h2>
+      <p>Hvala ti na poverenju. Pregledaćemo tvoje odgovore i javićemo se u roku od 24 časa sa predlogom plana i terminom besplatne konsultacije.</p>
+      <div class="success-badge">📞 Očekuj poziv ili poruku uskoro</div>
+    </div>
+
+    <!-- NAV -->
+    <div class="nav-row" id="navRow">
+      <button class="btn btn-back" id="backBtn" style="display:none;">←</button>
+      <button class="btn btn-primary" id="nextBtn" disabled>Dalje</button>
+    </div>
+
+  </div>
+
+  <div class="footer-note">🔒 Tvoji podaci su bezbedni i neće biti deljeni sa trećim licima.</div>
+</div>
+
+<script>
+(function(){
+  const TOTAL_STEPS = 8;
+  let currentStep = 1;
+  const answers = {};
+
+  const stepEls = document.querySelectorAll('.step');
+  const progressFill = document.getElementById('progressFill');
+  const stepNumEl = document.getElementById('stepNum');
+  const progressPct = document.getElementById('progressPct');
+  const nextBtn = document.getElementById('nextBtn');
+  const backBtn = document.getElementById('backBtn');
+  const navRow = document.getElementById('navRow');
+  const loadingScreen = document.getElementById('loadingScreen');
+  const successScreen = document.getElementById('successScreen');
+
+  document.getElementById('stepTotal').textContent = TOTAL_STEPS;
+
+  function updateProgress(){
+    const pct = Math.round((currentStep-1) / TOTAL_STEPS * 100) + 10;
+    const clamped = Math.min(pct, 100);
+    progressFill.style.width = clamped + '%';
+    stepNumEl.textContent = currentStep;
+    progressPct.textContent = clamped + '%';
+  }
+
+  function showStep(n){
+    stepEls.forEach(el=>{
+      el.classList.toggle('active', parseInt(el.dataset.step) === n);
+    });
+    backBtn.style.display = n > 1 ? 'flex' : 'none';
+    nextBtn.textContent = n === TOTAL_STEPS ? 'Pošalji prijavu' : 'Dalje';
+    validateStep(n);
+    updateProgress();
+    // autofocus first input on step
+    const activeStep = document.querySelector(`.step[data-step="${n}"]`);
+    const firstInput = activeStep.querySelector('input[type=text], input[type=email], input[type=tel]');
+    if(firstInput){ setTimeout(()=>firstInput.focus(), 350); }
+  }
+
+  function validateStep(n){
+    const stepEl = document.querySelector(`.step[data-step="${n}"]`);
+    const optsField = stepEl.querySelector('.options');
+    if(optsField){
+      const field = optsField.dataset.field;
+      nextBtn.disabled = !answers[field];
+      return;
+    }
+    if(n === 3){
+      nextBtn.disabled = false; // slider always has a value
+      return;
+    }
+    if(n === 8){
+      nextBtn.disabled = !isContactValid(false);
+      return;
+    }
+  }
+
+  // OPTION SELECTION
+  document.querySelectorAll('.options').forEach(group=>{
+    const field = group.dataset.field;
+    group.querySelectorAll('.opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        group.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+        btn.classList.add('selected');
+        answers[field] = btn.dataset.value;
+        nextBtn.disabled = false;
+        // small delay then auto-advance for snappier feel
+        setTimeout(()=>{ if(currentStep < TOTAL_STEPS) goNext(); }, 220);
+      });
+    });
+  });
+
+  // AGE SLIDER
+  const ageSlider = document.getElementById('ageSlider');
+  const ageVal = document.getElementById('ageVal');
+  ageSlider.addEventListener('input', ()=>{
+    ageVal.textContent = ageSlider.value;
+    answers['godine'] = ageSlider.value;
+  });
+  answers['godine'] = ageSlider.value;
+
+  // CONTACT VALIDATION
+  const imeInput = document.getElementById('imeInput');
+  const telefonInput = document.getElementById('telefonInput');
+  const emailInput = document.getElementById('emailInput');
+  const imeError = document.getElementById('imeError');
+  const telefonError = document.getElementById('telefonError');
+  const emailError = document.getElementById('emailError');
+
+  function isContactValid(showErrors){
+    let valid = true;
+    const imeOk = imeInput.value.trim().length >= 3;
+    const phoneDigits = telefonInput.value.replace(/\D/g,'');
+    const phoneOk = phoneDigits.length >= 8 && phoneDigits.length <= 10;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+
+    if(showErrors){
+      imeInput.classList.toggle('error', !imeOk);
+      imeError.classList.toggle('show', !imeOk);
+      telefonInput.classList.toggle('error', !phoneOk);
+      telefonError.classList.toggle('show', !phoneOk);
+      emailInput.classList.toggle('error', !emailOk);
+      emailError.classList.toggle('show', !emailOk);
+    }
+    valid = imeOk && phoneOk && emailOk;
+    return valid;
+  }
+
+  [imeInput, telefonInput, emailInput].forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      nextBtn.disabled = !isContactValid(false);
+    });
+    inp.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        if(!nextBtn.disabled) goNext();
+      }
+    });
+  });
+
+  telefonInput.addEventListener('input', ()=>{
+    telefonInput.value = telefonInput.value.replace(/[^\d\s]/g,'');
+  });
+
+  // NAV
+  function goNext(){
+    if(currentStep === TOTAL_STEPS){
+      submitForm();
+      return;
+    }
+    if(currentStep === TOTAL_STEPS){ return; }
+    if(currentStep === 8){
+      if(!isContactValid(true)) return;
+    }
+    currentStep++;
+    showStep(currentStep);
+  }
+  function goBack(){
+    if(currentStep === 1) return;
+    currentStep--;
+    showStep(currentStep);
+  }
+
+  nextBtn.addEventListener('click', ()=>{
+    if(currentStep === 8 && !isContactValid(true)) return;
+    if(currentStep === TOTAL_STEPS){
+      submitForm();
+    } else {
+      goNext();
+    }
+  });
+  backBtn.addEventListener('click', goBack);
+
+  function submitForm(){
+    answers['ime'] = imeInput.value.trim();
+    answers['telefon'] = '+381 ' + telefonInput.value.trim();
+    answers['email'] = emailInput.value.trim();
+
+    document.querySelector('.card').style.minHeight = document.querySelector('.card').offsetHeight + 'px';
+    stepEls.forEach(el=>el.classList.remove('active'));
+    navRow.style.display = 'none';
+    loadingScreen.classList.add('active');
+    progressFill.style.width = '100%';
+    progressPct.textContent = '100%';
+
+    // Ovde ide integracija sa backendom (Google Apps Script / Make.com / Formspree)
+    // fetch('URL_ENDPOINTA', { method:'POST', body: JSON.stringify(answers) })
+
+    console.log('Prikupljeni odgovori:', answers);
+
+    setTimeout(()=>{
+      loadingScreen.classList.remove('active');
+      successScreen.classList.add('active');
+    }, 1900);
+  }
+
+  showStep(currentStep);
+})();
+</script>
+
+</body>
+</html>
